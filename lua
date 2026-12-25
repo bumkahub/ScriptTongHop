@@ -9,7 +9,7 @@
 ]]
 
 
-local COMMUNITY_LINK = "https://abre.ai/s68t"
+local COMMUNITY_LINK = "https://abre.ai/x0WF"
 local VALID_KEY = "SUA_KEY_AQ"
 
 
@@ -642,4 +642,144 @@ exitMessage.Font = Enum.Font.Gotham
 exitMessage.TextSize = 12
 exitMessage.TextWrapped = true
 exitMessage.TextXAlignment = Enum.TextXAlignment.Left
-exitMess
+exitMessage.ZIndex = 2
+exitMessage.Parent = exitPage
+
+
+local confirmExitBtn = Instance.new("TextButton")
+confirmExitBtn.Size = UDim2.new(1, 0, 0, 34)
+confirmExitBtn.Position = UDim2.new(0, 0, 0, 50)
+confirmExitBtn.BackgroundColor3 = COLOR_WHITE
+confirmExitBtn.Text = "FECHAR"
+confirmExitBtn.Font = Enum.Font.GothamBold
+confirmExitBtn.TextSize = 11
+confirmExitBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+confirmExitBtn.AutoButtonColor = false
+confirmExitBtn.ZIndex = 2
+confirmExitBtn.Parent = exitPage
+
+
+local confirmExitCorner = Instance.new("UICorner")
+confirmExitCorner.CornerRadius = UDim.new(0, 8)
+confirmExitCorner.Parent = confirmExitBtn
+
+
+----------------------------------------------------------------
+-- TROCA DE ABAS
+----------------------------------------------------------------
+local function switchTab(page, btn)
+    for _, p in ipairs({keyPage, exitPage}) do
+        p.Visible = (p == page)
+    end
+    setActiveTab(btn)
+end
+
+
+keyTabBtn.MouseButton1Click:Connect(function()
+    switchTab(keyPage, keyTabBtn)
+end)
+
+
+exitTabBtn.MouseButton1Click:Connect(function()
+    switchTab(exitPage, exitTabBtn)
+end)
+
+
+switchTab(keyPage, keyTabBtn) -- aba inicial
+
+
+----------------------------------------------------------------
+-- HOVER NOS BOTÕES GRANDES
+----------------------------------------------------------------
+local function hoverEffect(button, hoverColor, normalColor)
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = hoverColor}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = normalColor}):Play()
+    end)
+end
+
+
+hoverEffect(getAccessBtn, Color3.fromRGB(220, 220, 220), COLOR_WHITE)
+hoverEffect(loginBtn, Color3.fromRGB(32, 32, 36), COLOR_FIELD)
+hoverEffect(confirmExitBtn, Color3.fromRGB(220, 220, 220), COLOR_WHITE)
+
+
+----------------------------------------------------------------
+-- FUNÇÕES DA JANELA (fechar / minimizar)
+----------------------------------------------------------------
+local function closeUI()
+    local fadeOut = TweenService:Create(main, TweenInfo.new(0.3), {
+        Size = UDim2.new(0, MAIN_WIDTH, 0, 0),
+        BackgroundTransparency = 1,
+    })
+    fadeOut:Play()
+    fadeOut.Completed:Wait()
+    blur:Destroy()
+    screenGui:Destroy()
+end
+
+
+local minimized = false
+minimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    body.Visible = not minimized
+    TweenService:Create(main, TweenInfo.new(0.25), {
+        Size = minimized and UDim2.new(0, MAIN_WIDTH, 0, TITLEBAR_HEIGHT) or UDim2.new(0, MAIN_WIDTH, 0, MAIN_HEIGHT),
+    }):Play()
+end)
+
+
+closeBtn.MouseButton1Click:Connect(closeUI)
+confirmExitBtn.MouseButton1Click:Connect(closeUI)
+
+
+----------------------------------------------------------------
+-- FUNÇÕES DOS BOTÕES DA KEY
+----------------------------------------------------------------
+getAccessBtn.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard(COMMUNITY_LINK)
+        status.TextColor3 = COLOR_SUCCESS
+        status.Text = "Link copiado para a área de transferência!"
+    else
+        status.TextColor3 = COLOR_ERROR
+        status.Text = "Seu executor não suporta copiar links."
+    end
+end)
+
+
+loginBtn.MouseButton1Click:Connect(function()
+    local inputKey = keyBox.Text
+
+
+    if inputKey == "" then
+        status.TextColor3 = COLOR_ERROR
+        status.Text = "Digite uma key antes de continuar."
+        return
+    end
+
+
+    if inputKey == VALID_KEY then
+        status.TextColor3 = COLOR_SUCCESS
+        status.Text = "Key aceita! Carregando..."
+        task.wait(0.6)
+        closeUI()
+        ON_SUCCESS()
+    else
+        status.TextColor3 = COLOR_ERROR
+        status.Text = "Key inválida. Tente novamente."
+    end
+end)
+
+
+----------------------------------------------------------------
+-- ANIMAÇÃO DE ENTRADA
+----------------------------------------------------------------
+main.Size = UDim2.new(0, 0, 0, 0)
+main.BackgroundTransparency = 1
+TweenService:Create(main, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Size = UDim2.new(0, MAIN_WIDTH, 0, MAIN_HEIGHT),
+    BackgroundTransparency = 0,
+}):Play()
